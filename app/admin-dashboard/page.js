@@ -16,6 +16,7 @@ import {
   getStatusClass,
   buildConvexClient,
   getVisitorCountInfo,
+  PORTAL_LAST_UPDATED,
   loadManualsData,
   saveManualsData,
   DEFAULT_MANUALS_DATA
@@ -38,7 +39,7 @@ export default function AdminDashboard() {
   const [districtFilter, setDistrictFilter] = useState("All");
   const [editingAccountId, setEditingAccountId] = useState(null);
   const [editAccountForm, setEditAccountForm] = useState({ district: "", officerName: "", username: "", password: "", address: "" });
-  const [visitorInfo, setVisitorInfo] = useState({ count: 17, lastUpdated: "27-Aug-2026" });
+  const [visitorInfo, setVisitorInfo] = useState({ count: 17, lastUpdated: PORTAL_LAST_UPDATED });
 
   useEffect(() => {
     setVisitorInfo(getVisitorCountInfo());
@@ -1005,7 +1006,7 @@ export default function AdminDashboard() {
             <h4>VISITOR COUNT</h4>
             <div style={{ fontSize: '0.85rem', color: '#b8b8b8', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               <p style={{ margin: 0 }}>Total Visitors: <span style={{ color: '#ff6b6b', fontWeight: '700' }}>{visitorInfo.count.toLocaleString()}</span></p>
-              <p style={{ margin: 0 }}>Last Updated: <span style={{ color: '#ff6b6b', fontWeight: '700' }}>{visitorInfo.lastUpdated}</span></p>
+              <p style={{ margin: 0 }}>Last Portal Updated: <span style={{ color: '#ff6b6b', fontWeight: '700' }}>{visitorInfo.lastUpdated}</span></p>
             </div>
           </div>
         </div>

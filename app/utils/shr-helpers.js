@@ -3,9 +3,11 @@
 export const STORAGE_KEY = "soil-health-report-nagaland-next";
 export const CURRENT_USER_KEY = "shr-current-user";
 
+export const PORTAL_LAST_UPDATED = process.env.NEXT_PUBLIC_PORTAL_LAST_UPDATED || "02-Dec-2026";
+
 export function getVisitorCountInfo() {
   if (typeof window === "undefined") {
-    return { count: 17, lastUpdated: "27-Aug-2026" };
+    return { count: 17, lastUpdated: PORTAL_LAST_UPDATED };
   }
 
   const INITIAL_COUNT = 17;
@@ -23,11 +25,7 @@ export function getVisitorCountInfo() {
     localStorage.setItem(STORAGE_KEY_COUNT, currentCount.toString());
   }
 
-  const now = new Date();
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const formattedDate = `${now.getDate()}-${months[now.getMonth()]}-${now.getFullYear()}`;
-
-  return { count: currentCount, lastUpdated: formattedDate };
+  return { count: currentCount, lastUpdated: PORTAL_LAST_UPDATED };
 }
 
 export const parameterDefinitions = [

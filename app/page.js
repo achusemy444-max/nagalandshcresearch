@@ -11,6 +11,7 @@ import {
   parameterDefinitions,
   buildCardPreviewHtml,
   getVisitorCountInfo,
+  PORTAL_LAST_UPDATED,
   loadManualsData,
   DEFAULT_MANUALS_DATA
 } from "./utils/shr-helpers";
@@ -30,7 +31,7 @@ export default function HomePage() {
   const [downloadReportId, setDownloadReportId] = useState("");
   const [analysisDistrictFilter, setAnalysisDistrictFilter] = useState("All");
   const [conditionDistrictFilter, setConditionDistrictFilter] = useState("All");
-  const [visitorInfo, setVisitorInfo] = useState({ count: 17, lastUpdated: "27-Aug-2026" });
+  const [visitorInfo, setVisitorInfo] = useState({ count: 17, lastUpdated: PORTAL_LAST_UPDATED });
   const [manualsData, setManualsData] = useState(DEFAULT_MANUALS_DATA);
 
   useEffect(() => {
@@ -114,14 +115,27 @@ export default function HomePage() {
       analysis.overall[key] = getStatusCounts();
     });
 
+    const activeDistrictMap = new Map();
     accounts.forEach((account) => {
       if (account?.role === "district" && account?.district) {
-        ensureDistrictEntry(account.district);
+        const trimmed = account.district.trim();
+        if (trimmed) {
+          activeDistrictMap.set(trimmed.toLowerCase(), trimmed);
+          ensureDistrictEntry(trimmed);
+        }
       }
     });
 
     cards.forEach((card) => {
-      const districtData = ensureDistrictEntry(card?.district);
+      const rawDistrict = typeof card?.district === "string" ? card.district.trim() : "";
+      if (!rawDistrict) return;
+
+      if (accounts.length > 0 && !activeDistrictMap.has(rawDistrict.toLowerCase())) {
+        return;
+      }
+
+      const canonicalDistrict = activeDistrictMap.get(rawDistrict.toLowerCase()) || rawDistrict;
+      const districtData = ensureDistrictEntry(canonicalDistrict);
       if (!districtData) return;
 
       districtData.totalCards += 1;
@@ -821,7 +835,7 @@ export default function HomePage() {
             <h4>VISITOR COUNT</h4>
             <div style={{ fontSize: '0.85rem', color: '#b8b8b8', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               <p style={{ margin: 0 }}>Total Visitors: <span style={{ color: '#ff6b6b', fontWeight: '700' }}>{visitorInfo.count.toLocaleString()}</span></p>
-              <p style={{ margin: 0 }}>Last Updated: <span style={{ color: '#ff6b6b', fontWeight: '700' }}>{visitorInfo.lastUpdated}</span></p>
+              <p style={{ margin: 0 }}>Last Portal Updated: <span style={{ color: '#ff6b6b', fontWeight: '700' }}>{visitorInfo.lastUpdated}</span></p>
             </div>
           </div>
         </div>

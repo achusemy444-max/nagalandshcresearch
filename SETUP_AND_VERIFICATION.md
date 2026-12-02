@@ -17,7 +17,7 @@ npx convex deploy
 ```
 
 When prompted:
-- Select deployment: `shcportalkohimateam` (dev:savory-elk-98)
+- Select deployment: `shrportalkohimateam` (dev:savory-elk-98)
 - This deploys: schema.ts, accounts.ts, cards.ts
 
 ### 3. Frontend Verification

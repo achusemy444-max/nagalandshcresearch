@@ -1,5 +1,5 @@
 {
-  "name": "shcproject",
+  "name": "shrproject",
   "private": true,
   "scripts": {
     "dev": "next dev",
