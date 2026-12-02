@@ -239,7 +239,7 @@ export default function HomePage() {
           return;
         }
         const headers = [
-          "Report ID", "District", "Test Center Address", "Test Center ID", "Testing Date",
+          "Report ID", "District", "Test Center Address", "Location Coordinates", "Test Center ID", "Testing Date",
           "Sample No", "Name", "Address", "Soil Texture", "Moisture Content",
           "pH", "EC", "Organic Carbon", "Nitrogen", "Phosphorous", "Potassium", "Sulphur", "Zinc", "Boron", "Iron", "Manganese", "Copper",
           "Recommendation", "Created At"
@@ -248,7 +248,7 @@ export default function HomePage() {
         const rows = cardList.map(card => {
           const escapeCsv = (str) => `"${(str || '').toString().replace(/"/g, '""')}"`;
           return [
-            card.id, card.district, escapeCsv(card.testCenterAddress), card.testCenterId, card.testingDate,
+            card.id, card.district, escapeCsv(card.testCenterAddress), escapeCsv(card.locationCoordinates), card.testCenterId, card.testingDate,
             card.surveyNo, escapeCsv(card.farmerName), escapeCsv(card.farmerVillage), card.soilTexture, card.moistureContext,
             card.parameters?.ph, card.parameters?.ec, card.parameters?.organicCarbon, card.parameters?.nitrogen, card.parameters?.phosphorous, card.parameters?.potassium, card.parameters?.sulphur, card.parameters?.zinc, card.parameters?.boron, card.parameters?.iron, card.parameters?.manganese, card.parameters?.copper,
             escapeCsv(card.recommendation), card.createdAt
@@ -489,7 +489,7 @@ export default function HomePage() {
                   <h3>Research Programme Team</h3>
                 </div>
                 <div className="credits-list">
-                  <p><strong>Developer Team</strong> MagnuraSDigital Team</p>
+                  <p><strong>Developer Team:</strong> MagnuraSDigital Team</p>
                   <p><strong>SHR Portal Advisor:</strong> Directorate Soil Health Card Project Team, Nagaland</p>
                 </div>
               </article>
@@ -746,8 +746,7 @@ export default function HomePage() {
                     <br />PHONE NO: (0370)2241445
                   </p>
                   <p><strong>Send Us Feedback:</strong>Report any errors, bugs, or needed changes</p>
-                  <p><strong>API Integration:</strong> Secure API keys and bulk data export capabilities are now available in the Administrator dashboard for integrating Soil Health Report data with external systems.</p>
-                  <p><strong>Autonomous State Initiative:</strong> Please note that this Research & Training Service is an autonomous state scheme developed independently for the state of Nagaland. It is not affiliated with or part of any central scheme.</p>
+                  <p><strong>API Integration:</strong> Secure API keys and Third-Party data export capabilities are now available in the Administrator dashboard for integrating Soil Health Report data with external systems.</p>
                   <p><strong>Disclaimer:</strong> <strong>This platform is developed and operated by the Nagaland Soil Health Project Team (Autonomous) for research and training purposes only.</strong> The report generated is advisory and NOT the legally recognised Government of India Soil Health Card. For the official Soil Health Card, please visit soilhealth.dac.gov.in</p>
                 </div>
               </div>

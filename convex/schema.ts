@@ -27,6 +27,7 @@ export default defineSchema({
     id: v.string(),
     district: v.string(),
     testCenterAddress: v.string(),
+    locationCoordinates: v.optional(v.string()),
     testCenterId: v.string(),
     testingDate: v.string(),
     surveyNo: v.string(),

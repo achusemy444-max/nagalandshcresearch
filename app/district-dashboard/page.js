@@ -36,6 +36,7 @@ export default function DistrictDashboard() {
     district: "",
     testingDate: "",
     testCenterAddress: "",
+    locationCoordinates: "",
     testCenterId: "",
     surveyNo: "1",
     farmerName: "",
@@ -238,6 +239,7 @@ export default function DistrictDashboard() {
       id: `SHR-${Date.now()}`,
       district: currentUser?.role === "district" ? currentUser.district : form.district.trim(),
       testCenterAddress: form.testCenterAddress.trim(),
+      locationCoordinates: (form.locationCoordinates || "").trim(),
       testCenterId: form.testCenterId.trim(),
       testingDate: form.testingDate,
       surveyNo: form.surveyNo.trim(),
@@ -483,6 +485,10 @@ export default function DistrictDashboard() {
                         <label className="span-2">
                           <span>Test Center Address</span>
                           <input type="text" value={soilCardForm.testCenterAddress} onChange={(event) => setSoilCardForm((prev) => ({ ...prev, testCenterAddress: event.target.value }))} required />
+                        </label>
+                        <label className="span-2">
+                          <span>Location Coordinates</span>
+                          <input type="text" value={soilCardForm.locationCoordinates} onChange={(event) => setSoilCardForm((prev) => ({ ...prev, locationCoordinates: event.target.value }))} placeholder="Example: 25.6751° N, 94.1086° E" />
                         </label>
                         <label>
                           <span>Test Center ID</span>
