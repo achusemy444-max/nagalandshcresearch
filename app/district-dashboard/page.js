@@ -36,7 +36,8 @@ export default function DistrictDashboard() {
     district: "",
     testingDate: "",
     testCenterAddress: "",
-    locationCoordinates: "",
+    locationNorth: "",
+    locationEast: "",
     testCenterId: "",
     surveyNo: "1",
     farmerName: "",
@@ -235,11 +236,16 @@ export default function DistrictDashboard() {
     });
     const recLines = getRecommendationLines(evaluations, form.soilTexture, form.soilColor);
     const autoRecommendation = recLines.join(", ");
+    const north = (form.locationNorth || "").trim();
+    const east = (form.locationEast || "").trim();
+    const formattedNorth = north ? (/[nN°]/.test(north) ? north : `${north}° N`) : "";
+    const formattedEast = east ? (/[eE°]/.test(east) ? east : `${east}° E`) : "";
+    const locationCoordinates = [formattedNorth, formattedEast].filter(Boolean).join(", ");
     return {
       id: `SHR-${Date.now()}`,
       district: currentUser?.role === "district" ? currentUser.district : form.district.trim(),
       testCenterAddress: form.testCenterAddress.trim(),
-      locationCoordinates: (form.locationCoordinates || "").trim(),
+      locationCoordinates,
       testCenterId: form.testCenterId.trim(),
       testingDate: form.testingDate,
       surveyNo: form.surveyNo.trim(),
@@ -486,9 +492,13 @@ export default function DistrictDashboard() {
                           <span>Test Center Address</span>
                           <input type="text" value={soilCardForm.testCenterAddress} onChange={(event) => setSoilCardForm((prev) => ({ ...prev, testCenterAddress: event.target.value }))} required />
                         </label>
-                        <label className="span-2">
-                          <span>Location Coordinates</span>
-                          <input type="text" value={soilCardForm.locationCoordinates} onChange={(event) => setSoilCardForm((prev) => ({ ...prev, locationCoordinates: event.target.value }))} placeholder="Example: 25.6751° N, 94.1086° E" />
+                        <label>
+                          <span>Location Coordinates (N°)</span>
+                          <input type="text" inputMode="decimal" value={soilCardForm.locationNorth} onChange={(event) => setSoilCardForm((prev) => ({ ...prev, locationNorth: event.target.value }))} placeholder="Example: 25.6751" />
+                        </label>
+                        <label>
+                          <span>Location Coordinates (E°)</span>
+                          <input type="text" inputMode="decimal" value={soilCardForm.locationEast} onChange={(event) => setSoilCardForm((prev) => ({ ...prev, locationEast: event.target.value }))} placeholder="Example: 94.1086" />
                         </label>
                         <label>
                           <span>Test Center ID</span>
