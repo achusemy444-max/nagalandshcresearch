@@ -89,30 +89,41 @@ export default function HomePage() {
     return `conic-gradient(${slices.join(", ")})`;
   };
 
-  const computeDistrictAnalysis = (cards = []) => {
+  const computeDistrictAnalysis = (cards = [], accounts = []) => {
     const analysis = {
       totalCards: 0,
       districts: {},
       overall: {}
     };
 
+    const ensureDistrictEntry = (districtName) => {
+      const normalizedDistrict = typeof districtName === "string" ? districtName.trim() : "";
+      if (!normalizedDistrict) return null;
+      if (!analysis.districts[normalizedDistrict]) {
+        analysis.districts[normalizedDistrict] = {
+          totalCards: 0
+        };
+        parameterDefinitions.forEach(({ key }) => {
+          analysis.districts[normalizedDistrict][key] = getStatusCounts();
+        });
+      }
+      return analysis.districts[normalizedDistrict];
+    };
+
     parameterDefinitions.forEach(({ key }) => {
       analysis.overall[key] = getStatusCounts();
     });
 
-    cards.forEach((card) => {
-      if (!card?.district) return;
-
-      if (!analysis.districts[card.district]) {
-        analysis.districts[card.district] = {
-          totalCards: 0
-        };
-        parameterDefinitions.forEach(({ key }) => {
-          analysis.districts[card.district][key] = getStatusCounts();
-        });
+    accounts.forEach((account) => {
+      if (account?.role === "district" && account?.district) {
+        ensureDistrictEntry(account.district);
       }
+    });
 
-      const districtData = analysis.districts[card.district];
+    cards.forEach((card) => {
+      const districtData = ensureDistrictEntry(card?.district);
+      if (!districtData) return;
+
       districtData.totalCards += 1;
       analysis.totalCards += 1;
 
@@ -127,32 +138,49 @@ export default function HomePage() {
     return analysis;
   };
 
+  const fetchAndApplyDistrictData = async ({ showLoading = false, isActive = () => true } = {}) => {
+    if (!convexClient || !apiClient) return;
+    if (showLoading) setAnalysisLoading(true);
+    try {
+      const [cardList, accountList] = await Promise.all([
+        convexClient.query(apiClient.cards.list, {}),
+        convexClient.query(apiClient.accounts.list, {})
+      ]);
+      if (!isActive()) return;
+      const safeCards = cardList || [];
+      const safeAccounts = accountList || [];
+      setDistrictAnalysis(computeDistrictAnalysis(safeCards, safeAccounts));
+      setDistrictAccounts(safeAccounts.filter(a => a.role === "district"));
+    } catch (error) {
+      console.warn("Failed to load data:", error);
+    } finally {
+      if (isActive() && showLoading) setAnalysisLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!convexClient || !apiClient) return;
 
-    setAnalysisLoading(true);
     let active = true;
-    const loadData = async () => {
-      try {
-        const [cardList, accountList] = await Promise.all([
-          convexClient.query(apiClient.cards.list, {}),
-          convexClient.query(apiClient.accounts.list, {})
-        ]);
-        if (!active) return;
-        setDistrictAnalysis(computeDistrictAnalysis(cardList || []));
-        setDistrictAccounts((accountList || []).filter(a => a.role === "district"));
-      } catch (error) {
-        console.warn("Failed to load data:", error);
-      } finally {
-        if (active) setAnalysisLoading(false);
-      }
+    const isActive = () => active;
+    fetchAndApplyDistrictData({ showLoading: true, isActive });
+    const interval = setInterval(() => fetchAndApplyDistrictData({ showLoading: false, isActive }), 15000);
+    return () => {
+      active = false;
+      clearInterval(interval);
     };
+  }, [convexClient, apiClient]);
 
-    loadData();
+  useEffect(() => {
+    if (!convexClient || !apiClient) return;
+    if (activeTab !== "analysis" && activeTab !== "districtCondition") return;
+
+    let active = true;
+    fetchAndApplyDistrictData({ showLoading: false, isActive: () => active });
     return () => {
       active = false;
     };
-  }, [convexClient, apiClient]);
+  }, [activeTab, convexClient, apiClient]);
 
   async function remoteLoadAccounts() {
     if (!convexClient || !apiClient) return null;
@@ -447,11 +475,8 @@ export default function HomePage() {
                   <h3>Research Programme Team</h3>
                 </div>
                 <div className="credits-list">
-                  <p><strong>Developer Team</strong> MagnuraSDigital</p>
-                  <p><strong>Main Developer:</strong> Shri. Khanchulo Semy (Dev.MagnuraSDigital) </p>
-                  <p><strong>Security Authentication and Technical Support:</strong> Er. C.Semy (Dev.MagnuraSDigital) </p>
-                  <p><strong>SHR Portal Advisor:</strong> Directorate Soil Health Report Project Team, Nagaland</p>
-                  <p><strong>Operational SHR Portal Implemantation:</strong> ********</p>
+                  <p><strong>Developer Team</strong> MagnuraSDigital Team</p>
+                  <p><strong>SHR Portal Advisor:</strong> Directorate Soil Health Card Project Team, Nagaland</p>
                 </div>
               </article>
             </div>
@@ -515,8 +540,12 @@ export default function HomePage() {
                       <div><span className="legend-dot legend-red"></span>Attention</div>
                     </div>
                     {analysisLoading && <p className="analysis-note">Loading nutrient summary…</p>}
-                    {!analysisLoading && !districtAnalysis?.totalCards && (
-                      <p className="analysis-note">No district nutrient data available yet. Once soil reports are added, this chart will update automatically.</p>
+                    {!analysisLoading && !(analysisDistrictFilter === "All" ? (districtAnalysis?.totalCards ?? 0) : (districtAnalysis?.districts?.[analysisDistrictFilter]?.totalCards ?? 0)) && (
+                      <p className="analysis-note">
+                        {analysisDistrictFilter === "All"
+                          ? "No district nutrient data available yet. Once soil reports are added, this chart will update automatically."
+                          : `No nutrient data available yet for ${analysisDistrictFilter}. Once soil reports are added, this chart will update automatically.`}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -541,8 +570,8 @@ export default function HomePage() {
                       style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc', backgroundColor: '#fff', cursor: 'pointer' }}
                     >
                       <option value="All">All Districts</option>
-                      {districtAccounts.map(account => (
-                        <option key={account.id} value={account.district}>{account.district}</option>
+                      {Array.from(new Set(districtAccounts.map(account => account.district?.trim()).filter(Boolean))).sort().map(dist => (
+                        <option key={dist} value={dist}>{dist}</option>
                       ))}
                     </select>
                   </div>
@@ -551,7 +580,7 @@ export default function HomePage() {
                   {districtAccounts.length === 0 ? (
                     <p>No district conditions available at the moment.</p>
                   ) : (
-                    districtAccounts.filter(account => conditionDistrictFilter === "All" || account.district === conditionDistrictFilter).map(account => (
+                    districtAccounts.filter(account => conditionDistrictFilter === "All" || (account.district || "").trim() === conditionDistrictFilter).map(account => (
                       <div key={account.id} style={{ marginBottom: '1.5rem', padding: '1rem', border: '1px solid #eee', borderRadius: '8px', background: '#fafbf7' }}>
                         <h4 style={{ margin: '0 0 0.5rem 0', color: '#165f32' }}>{account.district} District</h4>
                         <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{account.conditionNote || "No condition note available for this district."}</p>

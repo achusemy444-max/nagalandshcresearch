@@ -319,7 +319,11 @@ export default function AdminDashboard() {
 
   const handleCreateDistrictAccount = async (event) => {
     event.preventDefault();
-    const { district, officerName, username, password, address } = districtAccountForm;
+    const district = districtAccountForm.district.trim();
+    const officerName = districtAccountForm.officerName.trim();
+    const username = districtAccountForm.username.trim();
+    const password = districtAccountForm.password;
+    const address = districtAccountForm.address.trim();
     if (accounts.some((account) => account.username.toLowerCase() === username.toLowerCase())) {
       setMessage("districtAccount", "Username already exists. Choose another username.", "error");
       return;
